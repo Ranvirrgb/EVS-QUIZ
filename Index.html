@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental Studies Quiz</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --ink:#1d2433; --muted:#667085; --brand:#1f7a4d; --brand-d:#165c3a; --line:#e3e6ee; --warn:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--brand); color:#fff; padding:18px 16px; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:2px 0 0; font-size:.9rem; opacity:.9; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; font-size:.92rem; }
+  input[type=text], select { width:100%; padding:10px 12px; border:1px solid #c9cfdb; border-radius:8px; font-size:1rem; background:#fff; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:12px 20px; font-size:1rem; font-weight:600; cursor:pointer; }
+  button:hover { background:var(--brand-d); }
+  button:disabled { background:#9bb8a9; cursor:not-allowed; }
+  .unit { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--brand); font-weight:700; margin:22px 0 8px; }
+  .q { margin-bottom:12px; }
+  .q p { margin:0 0 10px; font-weight:600; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border:1px solid var(--line); border-radius:8px; margin-bottom:6px; cursor:pointer; }
+  .opt:hover { background:#f0f7f3; }
+  .opt input { margin-top:4px; }
+  .opt.sel { border-color:var(--brand); background:#eaf5ee; }
+  .bar { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; font-size:.9rem; }
+  .prog { height:6px; background:var(--line); border-radius:4px; overflow:hidden; flex:1; margin:0 14px; }
+  .prog > div { height:100%; width:0; background:var(--brand); transition:width .2s; }
+  .err { color:var(--warn); font-size:.9rem; margin-top:8px; }
+  .score { text-align:center; padding:30px 18px; }
+  .score .big { font-size:3rem; font-weight:800; color:var(--brand); }
+  .hidden { display:none; }
+  .note { font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Environmental Studies Quiz</h1>
+  <p>FY B.Sc. (AIML) &amp; FY B.Sc. (IT) &middot; 50 questions &middot; 1 mark each</p>
+</header>
+
+<div id="bar" class="bar hidden">
+  <span id="barText">0 / 50 answered</span>
+  <div class="prog"><div id="barFill"></div></div>
+  <span id="timer">00:00</span>
+</div>
+
+<main>
+  <!-- Step 1: student details -->
+  <section id="start" class="card">
+    <h2 style="margin-top:0">Student details</h2>
+    <label for="name">Full name</label>
+    <input type="text" id="name" autocomplete="name" placeholder="As per college records">
+    <label for="roll">Roll number / PRN</label>
+    <input type="text" id="roll" autocomplete="off">
+    <label for="cls">Class</label>
+    <select id="cls">
+      <option value="">Select class</option>
+      <option>FY B.Sc. (AIML)</option>
+      <option>FY B.Sc. (IT)</option>
+    </select>
+    <label for="div">Division</label>
+    <input type="text" id="div" placeholder="e.g. K1, K2">
+    <p class="note">Each student can submit only once. Choose one option per question. Your marks are shown right after you submit.</p>
+    <div id="startErr" class="err"></div>
+    <p><button id="startBtn">Start quiz</button></p>
+  </section>
+
+  <!-- Step 2: questions -->
+  <section id="quiz" class="hidden">
+    <div id="qList"></div>
+    <div class="card">
+      <div id="submitErr" class="err"></div>
+      <button id="submitBtn">Submit quiz</button>
+    </div>
+  </section>
+
+  <!-- Step 3: result -->
+  <section id="result" class="card score hidden">
+    <h2 style="margin-top:0">Quiz submitted</h2>
+    <div class="big" id="scoreText"></div>
+    <p id="scoreMsg"></p>
+    <p class="note">Your marks have been recorded. You may now close this page.</p>
+  </section>
+</main>
+
+<script>
+// ===== TEACHER SETTING: paste the Google Apps Script web app URL here (see setup steps) =====
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxG8C3BajJ18SJdhOlGDLRVT_lD_YjW7_RH3JCJ7z5aluZbm3IiE4qW_9RNZ94fl5idrw/exec";
+
+const Q = [
+// ---- Unit I ----
+["Unit I: Introduction to Environmental Studies","Environmental studies is called multidisciplinary because it draws on:",["Only biology","Only chemistry","Natural sciences, social sciences, engineering and humanities together","Only geography"]],
+[0,"The term \"ecosystem\" was first coined by:",["Charles Elton","Eugene Odum","Ernst Haeckel","A.G. Tansley"]],
+[0,"The biotic components of an ecosystem are:",["Soil, water and air","Producers, consumers and decomposers","Temperature and light","Rocks and minerals"]],
+[0,"Primary consumers in a food chain are:",["Herbivores","Carnivores","Decomposers","Top predators"]],
+[0,"According to Lindeman's 10% law, the energy transferred from one trophic level to the next is about:",["1%","5%","50%","10%"]],
+[0,"Which ecological pyramid is always upright and never inverted?",["Pyramid of numbers","Pyramid of biomass","Pyramid of energy","All of them can be inverted"]],
+[0,"Which of the following is NOT a decomposer?",["Grass","Fungi","Bacteria","Actinomycetes"]],
+[0,"Taiga (boreal) forests are mainly found in:",["Equatorial regions with broadleaf trees","Subarctic regions with coniferous trees","Hot, dry regions with thorny shrubs","Polar regions with only mosses"]],
+[0,"Which of the following is a temperate grassland?",["Savanna","Steppe","Tundra","Taiga"]],
+[0,"Cacti survive in desert ecosystems mainly through:",["Large, thin leaves for faster photosynthesis","Dense foliage that traps humidity","Spines, thick waxy stems and water-storing tissues","Aerial roots that grow in water"]],
+[0,"An estuary is:",["A zone where a river meets the sea, mixing fresh and salt water","A landlocked freshwater lake","A shallow pond with stagnant water","A deep oceanic trench"]],
+[0,"Which of the following is a flowing-water (lotic) ecosystem?",["Pond","River","Lake","Swamp"]],
+// ---- Unit II ----
+["Unit II: Natural Resources","Which of the following is a major cause of soil erosion?",["Overgrazing and deforestation","Contour ploughing","Terrace farming","Afforestation"]],
+[0,"Desertification refers to:",["The natural formation of sand dunes only","An increase in rainfall in dry regions","Degradation of fertile land into desert-like conditions in arid, semi-arid and dry sub-humid areas","The growth of forests in deserts"]],
+[0,"World Day to Combat Desertification and Drought is observed on:",["22 March","5 June","16 September","17 June"]],
+[0,"Which practice helps prevent soil erosion on hill slopes?",["Slash-and-burn farming","Terracing","Overgrazing","Monoculture"]],
+[0,"Conversion of agricultural land into housing and industrial areas is an example of:",["Land use change","Afforestation","Biomagnification","Soil formation"]],
+[0,"Which of the following is a major cause of deforestation?",["Increased rainfall","Wildlife conservation","Afforestation drives","Agricultural expansion, logging, mining and urbanisation"]],
+[0,"A direct effect of deforestation is:",["Increased biodiversity","Loss of habitat and increased soil erosion","Lower atmospheric carbon dioxide","Reduced flooding"]],
+[0,"Which of the following is a non-renewable energy source?",["Solar","Wind","Coal","Tidal"]],
+[0,"Which of the following is a renewable energy source?",["Coal","Petroleum","Natural gas","Wind"]],
+[0,"A photovoltaic (solar) cell converts:",["Solar radiation directly into electricity","Heat into sound","Wind energy into heat","Nuclear energy into chemical energy"]],
+[0,"The Bhadla Solar Park, one of the world's largest solar parks, is located in:",["Karnataka","Gujarat","Rajasthan","Tamil Nadu"]],
+[0,"The main component of biogas (gobar gas) is:",["Carbon monoxide","Methane","Oxygen","Nitrogen"]],
+// ---- Unit III ----
+["Unit III: Biodiversity and Conservation","The term \"biodiversity\" was coined in 1985 by:",["Charles Darwin","Walter G. Rosen","Carl Linnaeus","Rachel Carson"]],
+[0,"The three levels of biological diversity are:",["Genetic, species and ecosystem diversity","Local, national and global diversity","Plant, animal and microbial diversity","Terrestrial, aquatic and aerial diversity"]],
+[0,"India, a mega-biodiversity nation, holds approximately what share of the world's recorded species?",["2%","7\u20138%","20%","30%"]],
+[0,"How many biogeographic zones are recognised in India?",["5","8","10","12"]],
+[0,"Which of the following biodiversity hotspots lies in India?",["Madagascar","Amazon Basin","Congo Basin","Western Ghats and Sri Lanka"]],
+[0,"To qualify as a biodiversity hotspot, a region must have at least how many endemic vascular plant species and have lost at least 70% of its original habitat?",["500","1,000","1,500","5,000"]],
+[0,"Which of the following species is endemic to the Western Ghats?",["Snow leopard","Nilgiri tahr","Red panda","Hoolock gibbon"]],
+[0,"In the IUCN Red List, the correct order of increasing threat is:",["Vulnerable \u2192 Endangered \u2192 Critically Endangered","Endangered \u2192 Vulnerable \u2192 Critically Endangered","Critically Endangered \u2192 Endangered \u2192 Vulnerable","Near Threatened \u2192 Critically Endangered \u2192 Endangered"]],
+[0,"Which IUCN category is used for species that survive only in captivity or cultivation?",["Extinct","Vulnerable","Extinct in the Wild","Near Threatened"]],
+[0,"Project Tiger was launched in India in:",["1972","1980","1973","1992"]],
+[0,"Project Elephant was launched in India in:",["1973","1980","2006","1992"]],
+[0,"The sharp decline of vultures in India was mainly linked to the veterinary drug:",["Diclofenac","Penicillin","Paracetamol","Amoxicillin"]],
+[0,"The Silent Valley movement in Kerala opposed a hydroelectric project to protect the habitat of:",["One-horned rhinoceros","Snow leopard","Lion-tailed macaque","Great Indian bustard"]],
+// ---- Unit IV ----
+["Unit IV: Environmental Pollution, Policies & Practices","Acid rain is mainly caused by:",["Carbon dioxide and methane","Sulphur dioxide and oxides of nitrogen","Ozone only","Argon and neon"]],
+[0,"Which of the following is a primary air pollutant?",["Ozone","Peroxyacetyl nitrate (PAN)","Carbon monoxide","Photochemical smog"]],
+[0,"Biochemical Oxygen Demand (BOD) in water indicates:",["The amount of dissolved carbon dioxide","The level of heavy metals","The hardness of water","The oxygen needed by microorganisms to decompose organic matter"]],
+[0,"Eutrophication of lakes is caused mainly by excess:",["Nitrates and phosphates","Oxygen","Sodium chloride","Carbon monoxide"]],
+[0,"Minamata disease, linked to polluted water and seafood, was caused by:",["Lead","Mercury","Cadmium","Arsenic"]],
+[0,"A health effect of high-dose exposure to ionising radiation is:",["Improved immunity","Increased bone density","Cancer and genetic mutations","Better eyesight"]],
+[0,"Which gas is the largest contributor to the human-enhanced greenhouse effect and global warming?",["Carbon dioxide","Oxygen","Nitrogen","Argon"]],
+[0,"The Bhopal Gas Tragedy (December 1984) was caused by the leak of:",["Phosgene","Chlorine","Sulphur dioxide","Methyl isocyanate"]],
+[0,"Which Act governs the protection of wild animals and the creation of sanctuaries and national parks?",["Water (Prevention and Control of Pollution) Act, 1974","Wildlife (Protection) Act, 1972","Air (Prevention and Control of Pollution) Act, 1981","Forest Rights Act, 2006"]],
+[0,"The Water (Prevention and Control of Pollution) Act, 1974 led to the formation of:",["National Green Tribunal","Indian Board for Wildlife","Central and State Pollution Control Boards","Forest Survey of India"]],
+[0,"Which Act and year are correctly matched?",["Air (Prevention and Control of Pollution) Act \u2013 1981","Water (Prevention and Control of Pollution) Act \u2013 1981","Wildlife (Protection) Act \u2013 1986","Environment (Protection) Act \u2013 1974"]],
+[0,"The Scheduled Tribes and Other Traditional Forest Dwellers (Recognition of Forest Rights) Act, 2006 is meant to:",["Recognise the forest rights of Scheduled Tribes and other traditional forest dwellers","Ban all human use of forests","Control vehicular emissions","Regulate industrial effluents"]],
+[0,"The UN Sustainable Development Goals (adopted in 2015, to be achieved by 2030) number:",["8","12","15","17"]]
+];
+
+const answers = new Array(Q.length).fill(-1);
+const $ = id => document.getElementById(id);
+let student = null, startedAt = null, timerInt = null;
+
+// Build the questions
+(function build() {
+  const list = $("qList");
+  Q.forEach((item, i) => {
+    if (item[0]) {
+      const u = document.createElement("div");
+      u.className = "unit"; u.textContent = item[0];
+      list.appendChild(u);
+    }
+    const card = document.createElement("div");
+    card.className = "card q";
+    const p = document.createElement("p");
+    p.textContent = (i + 1) + ". " + item[1];
+    card.appendChild(p);
+    item[2].forEach((text, j) => {
+      const lab = document.createElement("label");
+      lab.className = "opt";
+      lab.style.fontWeight = "400"; lab.style.margin = "0 0 6px";
+      const r = document.createElement("input");
+      r.type = "radio"; r.name = "q" + i; r.value = j;
+      r.addEventListener("change", () => {
+        answers[i] = j;
+        card.querySelectorAll(".opt").forEach(o => o.classList.remove("sel"));
+        lab.classList.add("sel");
+        updateProgress();
+      });
+      const s = document.createElement("span");
+      s.textContent = "(" + "abcd"[j] + ") " + text;
+      lab.appendChild(r); lab.appendChild(s);
+      card.appendChild(lab);
+    });
+    list.appendChild(card);
+  });
+})();
+
+function updateProgress() {
+  const n = answers.filter(a => a >= 0).length;
+  $("barText").textContent = n + " / " + Q.length + " answered";
+  $("barFill").style.width = (n / Q.length * 100) + "%";
+}
+
+function tick() {
+  const s = Math.floor((Date.now() - startedAt) / 1000);
+  $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+$("startBtn").addEventListener("click", () => {
+  const name = $("name").value.trim(), roll = $("roll").value.trim(),
+        cls = $("cls").value, div = $("div").value.trim();
+  if (!name || !roll || !cls || !div) { $("startErr").textContent = "Please fill in all the details."; return; }
+  // block a second attempt from the same browser
+  try { if (localStorage.getItem("evs_done_" + roll.toLowerCase() + "_" + cls)) {
+    $("startErr").textContent = "A submission for this roll number has already been made from this device."; return; } } catch (e) {}
+  student = { name, roll, cls, div };
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("bar").classList.remove("hidden");
+  startedAt = Date.now();
+  timerInt = setInterval(tick, 1000);
+  window.scrollTo(0, 0);
+});
+
+$("submitBtn").addEventListener("click", async () => {
+  const left = answers.filter(a => a < 0).length;
+  if (left > 0 && !confirm(left + " question(s) are unanswered. Submit anyway?")) return;
+  if (left === 0 && !confirm("Submit the quiz? You cannot change answers afterwards.")) return;
+  if (SCRIPT_URL.indexOf("PASTE_") === 0) { $("submitErr").textContent = "Quiz is not set up yet: the teacher must add the web app URL in quiz.html."; return; }
+  $("submitBtn").disabled = true; $("submitBtn").textContent = "Submitting\u2026"; $("submitErr").textContent = "";
+  const payload = Object.assign({}, student, {
+    answers: answers.map(a => a < 0 ? "" : "ABCD"[a]),
+    seconds: Math.round((Date.now() - startedAt) / 1000)
+  });
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Could not save");
+    clearInterval(timerInt);
+    try { localStorage.setItem("evs_done_" + student.roll.toLowerCase() + "_" + student.cls, "1"); } catch (e) {}
+    $("quiz").classList.add("hidden"); $("bar").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("scoreText").textContent = out.score + " / " + out.total;
+    $("scoreMsg").textContent = student.name + " (" + student.roll + ") \u2013 " + out.percent + "%";
+    window.scrollTo(0, 0);
+  } catch (err) {
+    $("submitErr").textContent = (err && err.message ? err.message : "Network error") + ". Please check your connection and try again.";
+    $("submitBtn").disabled = false; $("submitBtn").textContent = "Submit quiz";
+  }
+});
+</script>
+</body>
+</html>
